@@ -1,0 +1,46 @@
+package com.aegis;
+
+import java.util.*;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.*;
+
+@Mod("aegis")
+public class AegisMod {
+    static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, "aegis");
+    static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("aegis");
+
+    static final Holder<ArmorMaterial> MATERIAL = MATERIALS.register("aegis", () -> new ArmorMaterial(
+        Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8, ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.BOOTS, 3),
+        15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Items.IRON_INGOT),
+        List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("aegis", "aegis"))), 2F, 0.1F));
+
+    static final DeferredItem<AegisArmorItem> HELMET = piece("aegis_helmet", ArmorItem.Type.HELMET);
+    static final DeferredItem<AegisArmorItem> CHEST = piece("aegis_chestplate", ArmorItem.Type.CHESTPLATE);
+    static final DeferredItem<AegisArmorItem> LEGS = piece("aegis_leggings", ArmorItem.Type.LEGGINGS);
+    static final DeferredItem<AegisArmorItem> BOOTS = piece("aegis_boots", ArmorItem.Type.BOOTS);
+
+    private static DeferredItem<AegisArmorItem> piece(String id, ArmorItem.Type type) {
+        return ITEMS.register(id, () -> new AegisArmorItem(MATERIAL, type, new Item.Properties().durability(type.getDurability(37))));
+    }
+
+    public AegisMod(IEventBus bus) {
+        MATERIALS.register(bus);
+        ITEMS.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+                e.accept(HELMET.get()); e.accept(CHEST.get()); e.accept(LEGS.get()); e.accept(BOOTS.get());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(SuitEvents::tick);
+        NeoForge.EVENT_BUS.addListener(SuitEvents::use);
+    }
+}
