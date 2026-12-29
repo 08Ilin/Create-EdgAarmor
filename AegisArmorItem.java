@@ -13,6 +13,35 @@ public class AegisArmorItem extends ArmorItem {
         super(material, type, props);
     }
 
+    static final int MAX_ENERGY = 12000; // ten minutes of flight
+
+    static int energy(ItemStack stack) {
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        return tag.contains("energy") ? tag.getInt("energy") : MAX_ENERGY;
+    }
+
+    static void addEnergy(ItemStack stack, int amount) {
+        int value = Math.max(0, Math.min(MAX_ENERGY, energy(stack) + amount));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("energy", value));
+    }
+
+    private boolean core() { return getType() == Type.CHESTPLATE; }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return core() ? energy(stack) < MAX_ENERGY : super.isBarVisible(stack);
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return core() ? Math.round(13F * energy(stack) / MAX_ENERGY) : super.getBarWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return core() ? 0x28DCC8 : super.getBarColor(stack);
+    }
+
     static int style(ItemStack stack, String key) {
         return Math.floorMod(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(key), 4);
     }

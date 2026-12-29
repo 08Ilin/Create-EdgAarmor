@@ -68,6 +68,20 @@ public final class SuitEvents {
         else if (p.getInventory().add(worn.copy())) p.setItemSlot(slot, ItemStack.EMPTY);
     }
 
+    /** True on the platform of a station whose console is spinning. */
+    private static boolean charging(ServerPlayer p) {
+        BlockPos pad = p.blockPosition().below();
+        var state = p.level().getBlockState(pad);
+        if (!state.is(AegisMod.STATION.get()) || state.getValue(StationBlock.KIND) != StationBlock.Kind.PAD) return false;
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos at = pad.relative(d, 2);
+            var console = p.level().getBlockState(at);
+            if (console.is(AegisMod.STATION.get()) && console.getValue(StationBlock.KIND) == StationBlock.Kind.CONSOLE
+                && StationBlock.powered(p.level(), at.relative(StationBlock.input(console)))) return true;
+        }
+        return false;
+    }
+
     static void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         var data = p.getPersistentData();
@@ -87,12 +101,18 @@ public final class SuitEvents {
         }
         boolean full = true;
         for (EquipmentSlot s : ORDER) full &= p.getItemBySlot(s).getItem() instanceof AegisArmorItem;
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+        boolean core = chest.getItem() instanceof AegisArmorItem;
+        if (core && p.tickCount % 20 == 0 && charging(p) && AegisArmorItem.energy(chest) < AegisArmorItem.MAX_ENERGY)
+            AegisArmorItem.addEnergy(chest, 600);
         if (p.isCreative() || p.isSpectator()) return;
-        if (full && !p.getAbilities().mayfly) {
+        if (core && p.getAbilities().flying && p.tickCount % 20 == 0) AegisArmorItem.addEnergy(chest, -20);
+        boolean powered = full && core && AegisArmorItem.energy(chest) > 0;
+        if (powered && !p.getAbilities().mayfly) {
             data.putBoolean("aegis_flight", true);
             p.getAbilities().mayfly = true;
             p.onUpdateAbilities();
-        } else if (!full && data.getBoolean("aegis_flight")) {
+        } else if (!powered && data.getBoolean("aegis_flight")) {
             data.remove("aegis_flight");
             p.getAbilities().mayfly = false;
             p.getAbilities().flying = false;

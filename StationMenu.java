@@ -15,6 +15,7 @@ public class StationMenu extends AbstractContainerMenu {
     public StationMenu(int id, Inventory inv) {
         super(AegisMod.MENU.get(), id);
         pos = null;
+        hidden(inv);
         data = new SimpleContainerData(1);
         addDataSlots(data);
     }
@@ -22,6 +23,7 @@ public class StationMenu extends AbstractContainerMenu {
     public StationMenu(int id, Inventory inv, BlockPos console) {
         super(AegisMod.MENU.get(), id);
         pos = console;
+        hidden(inv);
         Player player = inv.player;
         data = new ContainerData() {
             public int get(int i) { return status(player); }
@@ -29,6 +31,11 @@ public class StationMenu extends AbstractContainerMenu {
             public int getCount() { return 1; }
         };
         addDataSlots(data);
+    }
+
+    /** Off-screen slots, so armor changes reach the client while this window is open. */
+    private void hidden(Inventory inv) {
+        for (int i = 0; i < inv.getContainerSize(); i++) addSlot(new Slot(inv, i, -2000, -2000));
     }
 
     /** Bits 0-3 worn, 4-7 in inventory, 8 power, 9 player on the platform. */

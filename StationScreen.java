@@ -82,6 +82,10 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         g.drawString(font, title, 10, 8, 0xFFFFFF, false);
         g.drawString(font, Component.translatable(!power ? "aegis.station.no_power" : !stand ? "aegis.station.stand" : "aegis.station.ready"),
             10, 22, power && stand ? 0x28DCC8 : 0xFF6060, false);
+        var chest = minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        if (chest.getItem() instanceof AegisArmorItem)
+            g.drawString(font, Component.translatable("aegis.gui.energy",
+                AegisArmorItem.energy(chest) * 100 / AegisArmorItem.MAX_ENERGY), 176, 136, 0x28DCC8, false);
         g.drawString(font, Component.translatable("aegis.gui.plate"), 176, 66, 0xCDD4DC, false);
         g.drawString(font, Component.translatable("aegis.gui.glow"), 176, 104, 0xCDD4DC, false);
     }

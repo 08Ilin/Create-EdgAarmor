@@ -1,1 +1,23 @@
-{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "aegis:assembly_station"}]}]}
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "PEP",
+  "CCC",
+  "CCC"
+ ],
+ "key": {
+  "C": {
+   "item": "create:brass_casing"
+  },
+  "E": {
+   "item": "create:electron_tube"
+  },
+  "P": {
+   "item": "create:precision_mechanism"
+  }
+ },
+ "result": {
+  "id": "aegis:assembly_station",
+  "count": 1
+ }
+}
