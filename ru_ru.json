@@ -3,9 +3,15 @@
  "item.aegis.aegis_chestplate": "Нагрудник «Эгида»",
  "item.aegis.aegis_leggings": "Поножи «Эгида»",
  "item.aegis.aegis_boots": "Ботинки «Эгида»",
- "aegis.station.no_power": "Под пультом нужен вращающийся вал",
+ "aegis.station.no_power": "Нет вращения: подведите вал к разъёму",
  "aegis.station.stand": "Встаньте на платформу",
  "aegis.station.missing": "В инвентаре не все части брони",
  "block.aegis.assembly_station": "Сборочная станция",
- "itemGroup.aegis": "Эгида"
+ "itemGroup.aegis": "Эгида",
+ "aegis.gui.equip": "Надеть всё",
+ "aegis.gui.remove": "Снять всё",
+ "aegis.gui.on": "Надеть",
+ "aegis.gui.off": "Снять",
+ "aegis.gui.none": "Нет в инвентаре",
+ "aegis.station.ready": "Готово к сборке"
 }

@@ -13,6 +13,10 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** One block type for the whole 5x5x4 station; X/Y/Z store the place inside it. */
-public class StationBlock extends Block {
+public class StationBlock extends Block implements EntityBlock {
     public enum Kind implements StringRepresentable {
         FRAME, PAD, CONSOLE;
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
@@ -87,25 +91,45 @@ public class StationBlock extends Block {
     }
 
     @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(KIND) == Kind.PAD ? new StationBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (!level.isClientSide || type != AegisMod.STATION_BE.get()) return null;
+        return (l, p, st, be) -> ((StationBlockEntity) be).clientTick();
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be != null && be.triggerEvent(id, param);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(KIND) != Kind.CONSOLE) return InteractionResult.PASS;
-        if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
-        BlockPos pad = origin(state, pos).offset(2, 0, 2);
-        if (!powered(level, pos.below())) return say(p, "aegis.station.no_power");
-        if (!p.blockPosition().equals(pad.above())) return say(p, "aegis.station.stand");
-        if (SuitEvents.wearingFull(p)) SuitEvents.remove(p);
-        else if (SuitEvents.hasAll(p)) SuitEvents.start(p, pad);
-        else return say(p, "aegis.station.missing");
+        if (player instanceof ServerPlayer p)
+            p.openMenu(new SimpleMenuProvider((id, inv, pl) -> new StationMenu(id, inv, pos),
+                Component.translatable("block.aegis.assembly_station")));
         return InteractionResult.SUCCESS;
     }
 
-    private static InteractionResult say(ServerPlayer p, String key) {
-        p.displayClientMessage(Component.translatable(key), true);
-        return InteractionResult.SUCCESS;
+    /** The rotation socket is on the outer face of the console. */
+    static Direction input(BlockState s) {
+        if (s.getValue(Z) == 0) return Direction.NORTH;
+        if (s.getValue(Z) == 4) return Direction.SOUTH;
+        return s.getValue(X) == 0 ? Direction.WEST : Direction.EAST;
+    }
+
+    static BlockPos padOf(BlockState s, BlockPos pos) {
+        return origin(s, pos).offset(2, 0, 2);
     }
 
     /** Reads the speed of a Create kinetic block without a compile-time dependency. */
-    private static boolean powered(Level level, BlockPos pos) {
+    static boolean powered(Level level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) return false;
         try {
