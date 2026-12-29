@@ -6,5 +6,6 @@
  "aegis.station.no_power": "A spinning shaft is needed under the console",
  "aegis.station.stand": "Stand on the platform",
  "aegis.station.missing": "Some armor parts are missing",
- "block.aegis.assembly_station": "Assembly Station"
+ "block.aegis.assembly_station": "Assembly Station",
+ "itemGroup.aegis": "Aegis"
 }

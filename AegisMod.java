@@ -3,6 +3,7 @@ package com.aegis;
 import java.util.*;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.*;
@@ -11,7 +12,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.*;
 
 @Mod("aegis")
@@ -38,16 +38,21 @@ public class AegisMod {
         () -> new StationBlock(BlockBehaviour.Properties.of().strength(3F, 1200F).noOcclusion()));
     static final DeferredItem<BlockItem> STATION_ITEM = ITEMS.registerSimpleBlockItem("assembly_station", STATION);
 
+    static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "aegis");
+
+    static {
+        TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.aegis"))
+            .icon(() -> new ItemStack(HELMET.get()))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
+            .build());
+    }
+
     public AegisMod(IEventBus bus) {
         BLOCKS.register(bus);
         MATERIALS.register(bus);
         ITEMS.register(bus);
-        bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.COMBAT) {
-                e.accept(HELMET.get()); e.accept(CHEST.get()); e.accept(LEGS.get()); e.accept(BOOTS.get());
-                e.accept(STATION_ITEM.get());
-            }
-        });
+        TABS.register(bus);
         NeoForge.EVENT_BUS.addListener(SuitEvents::tick);
         NeoForge.EVENT_BUS.addListener(SuitEvents::use);
     }
