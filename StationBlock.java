@@ -44,7 +44,7 @@ public class StationBlock extends Block implements EntityBlock {
     }
 
     private static boolean occupied(int x, int y, int z) {
-        return y == 0 || ((x == 0 || x == 4) && (z == 0 || z == 4));
+        return y == 0;
     }
 
     private BlockState part(Kind kind, int x, int y, int z) {

@@ -13,5 +13,11 @@
  "aegis.gui.on": "Надеть",
  "aegis.gui.off": "Снять",
  "aegis.gui.none": "Нет в инвентаре",
- "aegis.station.ready": "Готово к сборке"
+ "aegis.station.ready": "Готово к сборке",
+ "aegis.gui.plate": "Обшивка",
+ "aegis.gui.glow": "Свечение",
+ "aegis.gui.part.helmet": "Шлем",
+ "aegis.gui.part.chestplate": "Нагрудник",
+ "aegis.gui.part.leggings": "Поножи",
+ "aegis.gui.part.boots": "Ботинки"
 }
