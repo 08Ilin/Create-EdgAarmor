@@ -29,6 +29,16 @@ public final class AegisClient {
     }
 
     @SubscribeEvent
+    static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerBlockEntityRenderer(AegisMod.STATION_BE.get(), ctx -> new StationRenderer());
+    }
+
+    @SubscribeEvent
+    static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) {
+        e.register(AegisMod.MENU.get(), StationScreen::new);
+    }
+
+    @SubscribeEvent
     static void extensions(RegisterClientExtensionsEvent e) {
         e.registerItem(new IClientItemExtensions() {
             private final Map<EquipmentSlot, HumanoidModel<LivingEntity>> cache = new EnumMap<>(EquipmentSlot.class);

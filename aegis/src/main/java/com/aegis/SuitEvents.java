@@ -1,7 +1,6 @@
 package com.aegis;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
 import net.minecraft.world.InteractionResult;
@@ -12,7 +11,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class SuitEvents {
-    private static final EquipmentSlot[] ORDER = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+    static final EquipmentSlot[] ORDER = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     /** Sneak + right-click with the helmet starts suiting up. */
     static void use(PlayerInteractEvent.RightClickItem e) {
@@ -44,6 +43,7 @@ public final class SuitEvents {
     static void start(ServerPlayer p, BlockPos pad) {
         p.getPersistentData().putInt("aegis_suitup", 40);
         p.getPersistentData().putLong("aegis_pad", pad.asLong());
+        p.level().blockEvent(pad, AegisMod.STATION.get(), 1, 4);
     }
 
     static void remove(ServerPlayer p) {
@@ -54,15 +54,18 @@ public final class SuitEvents {
         p.level().playSound(null, p.blockPosition(), SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 0.8F, 1.4F);
     }
 
-    /** Sparks fly from the four pillars to the player while the suit goes on. */
-    private static void sparks(ServerPlayer p, int t) {
-        BlockPos pad = BlockPos.of(p.getPersistentData().getLong("aegis_pad"));
-        double height = 1.0 + (40 - t) / 40.0 * 1.8;
-        for (int x = -2; x <= 2; x += 4) for (int z = -2; z <= 2; z += 4)
-            for (double k = 0.2; k < 1.0; k += 0.2)
-                p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    pad.getX() + 0.5 + x * (1 - k), pad.getY() + 3.5 + (height - 3.5) * k, pad.getZ() + 0.5 + z * (1 - k),
-                    1, 0, 0, 0, 0);
+    static int find(Player p, EquipmentSlot slot) {
+        var items = p.getInventory().items;
+        for (int i = 0; i < items.size(); i++)
+            if (items.get(i).getItem() instanceof AegisArmorItem a && a.getEquipmentSlot() == slot) return i;
+        return -1;
+    }
+
+    static void toggle(ServerPlayer p, int index) {
+        EquipmentSlot slot = ORDER[index];
+        ItemStack worn = p.getItemBySlot(slot);
+        if (!(worn.getItem() instanceof AegisArmorItem)) equip(p, slot);
+        else if (p.getInventory().add(worn.copy())) p.setItemSlot(slot, ItemStack.EMPTY);
     }
 
     static void tick(PlayerTickEvent.Post e) {
@@ -70,13 +73,16 @@ public final class SuitEvents {
         var data = p.getPersistentData();
         int t = data.getInt("aegis_suitup");
         if (t > 0 && data.contains("aegis_pad")) {
-            if (p.blockPosition().equals(BlockPos.of(data.getLong("aegis_pad")).above())) sparks(p, t);
-            else t = 0;
-            if (t == 0) data.putInt("aegis_suitup", 0);
+            BlockPos pad = BlockPos.of(data.getLong("aegis_pad"));
+            if (!p.blockPosition().equals(pad.above())) {
+                p.level().blockEvent(pad, AegisMod.STATION.get(), 2, 0);
+                data.putInt("aegis_suitup", 0);
+                t = 0;
+            }
         }
         if (t <= 0) data.remove("aegis_pad");
         if (t > 0) {
-            if (t % 10 == 0) equip(p, ORDER[4 - t / 10]);
+            if (t % 10 == 1) equip(p, ORDER[3 - t / 10]);
             data.putInt("aegis_suitup", t - 1);
         }
         boolean full = true;

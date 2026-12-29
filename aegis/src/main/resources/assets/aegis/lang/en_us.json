@@ -3,9 +3,15 @@
  "item.aegis.aegis_chestplate": "Aegis Chestplate",
  "item.aegis.aegis_leggings": "Aegis Leggings",
  "item.aegis.aegis_boots": "Aegis Boots",
- "aegis.station.no_power": "A spinning shaft is needed under the console",
+ "aegis.station.no_power": "No rotation: connect a shaft to the socket",
  "aegis.station.stand": "Stand on the platform",
  "aegis.station.missing": "Some armor parts are missing",
  "block.aegis.assembly_station": "Assembly Station",
- "itemGroup.aegis": "Aegis"
+ "itemGroup.aegis": "Aegis",
+ "aegis.gui.equip": "Suit up",
+ "aegis.gui.remove": "Remove all",
+ "aegis.gui.on": "Equip",
+ "aegis.gui.off": "Remove",
+ "aegis.gui.none": "Missing",
+ "aegis.station.ready": "Ready"
 }

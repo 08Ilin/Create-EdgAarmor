@@ -1,6 +1,10 @@
 package com.aegis;
 
 import java.util.*;
+import java.util.function.Supplier;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -48,7 +52,16 @@ public class AegisMod {
             .build());
     }
 
+    static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "aegis");
+    static final Supplier<BlockEntityType<StationBlockEntity>> STATION_BE = ENTITIES.register("assembly_station",
+        () -> BlockEntityType.Builder.of(StationBlockEntity::new, STATION.get()).build(null));
+    static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, "aegis");
+    static final Supplier<MenuType<StationMenu>> MENU = MENUS.register("assembly_station",
+        () -> new MenuType<>(StationMenu::new, FeatureFlags.VANILLA_SET));
+
     public AegisMod(IEventBus bus) {
+        ENTITIES.register(bus);
+        MENUS.register(bus);
         BLOCKS.register(bus);
         MATERIALS.register(bus);
         ITEMS.register(bus);
