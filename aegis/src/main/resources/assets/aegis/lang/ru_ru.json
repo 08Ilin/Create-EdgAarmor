@@ -2,5 +2,10 @@
  "item.aegis.aegis_helmet": "Шлем «Эгида»",
  "item.aegis.aegis_chestplate": "Нагрудник «Эгида»",
  "item.aegis.aegis_leggings": "Поножи «Эгида»",
- "item.aegis.aegis_boots": "Ботинки «Эгида»"
+ "item.aegis.aegis_boots": "Ботинки «Эгида»",
+ "aegis.station.no_power": "Под пультом нужен вращающийся вал",
+ "aegis.station.stand": "Встаньте на платформу",
+ "aegis.station.missing": "В инвентаре не все части брони",
+ "block.aegis.assembly_station": "Сборочная станция",
+ "itemGroup.aegis": "Эгида"
 }
