@@ -13,5 +13,11 @@
  "aegis.gui.on": "Equip",
  "aegis.gui.off": "Remove",
  "aegis.gui.none": "Missing",
- "aegis.station.ready": "Ready"
+ "aegis.station.ready": "Ready",
+ "aegis.gui.plate": "Plating",
+ "aegis.gui.glow": "Glow",
+ "aegis.gui.part.helmet": "Helmet",
+ "aegis.gui.part.chestplate": "Chest",
+ "aegis.gui.part.leggings": "Legs",
+ "aegis.gui.part.boots": "Boots"
 }

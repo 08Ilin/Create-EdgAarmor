@@ -55,6 +55,16 @@ public class StationMenu extends AbstractContainerMenu {
         if (id == 0) SuitEvents.start(p, pad);
         else if (id == 1) SuitEvents.remove(p);
         else if (id >= 2 && id <= 5) SuitEvents.toggle(p, id - 2);
+        else if (id >= 10 && id < 42) {
+            int code = id - 10, part = code / 8, value = code % 4;
+            ItemStack worn = p.getItemBySlot(SuitEvents.ORDER[part]);
+            if (!(worn.getItem() instanceof AegisArmorItem)) return false;
+            String key = code % 8 < 4 ? "plate" : "glow";
+            net.minecraft.world.item.component.CustomData.update(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA, worn, tag -> tag.putInt(key, value));
+            p.level().blockEvent(pad, AegisMod.STATION.get(), 1, part);
+            return true;
+        }
         else return false;
         if (id != 0) p.level().blockEvent(pad, AegisMod.STATION.get(), 1, id == 1 ? 4 : id - 2);
         return true;
