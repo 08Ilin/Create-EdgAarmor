@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "SPS",
+  "S S",
+  "S S"
+ ],
+ "key": {
+  "P": {
+   "item": "create:precision_mechanism"
+  },
+  "S": {
+   "item": "create:brass_sheet"
+  }
+ },
+ "result": {
+  "id": "aegis:aegis_leggings",
+  "count": 1
+ }
+}

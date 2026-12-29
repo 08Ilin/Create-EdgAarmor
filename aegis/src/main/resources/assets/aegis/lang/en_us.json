@@ -19,5 +19,6 @@
  "aegis.gui.part.helmet": "Helmet",
  "aegis.gui.part.chestplate": "Chest",
  "aegis.gui.part.leggings": "Legs",
- "aegis.gui.part.boots": "Boots"
+ "aegis.gui.part.boots": "Boots",
+ "aegis.gui.energy": "Core: %s%%"
 }

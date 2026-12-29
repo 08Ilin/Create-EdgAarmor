@@ -19,5 +19,6 @@
  "aegis.gui.part.helmet": "Шлем",
  "aegis.gui.part.chestplate": "Нагрудник",
  "aegis.gui.part.leggings": "Поножи",
- "aegis.gui.part.boots": "Ботинки"
+ "aegis.gui.part.boots": "Ботинки",
+ "aegis.gui.energy": "Ядро: %s%%"
 }
