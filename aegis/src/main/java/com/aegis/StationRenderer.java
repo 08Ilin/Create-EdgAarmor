@@ -40,6 +40,16 @@ public class StationRenderer implements BlockEntityRenderer<StationBlockEntity> 
     public void render(StationBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         VertexConsumer out = buffers.getBuffer(RenderType.entitySolid(TEXTURE));
         int lit = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
+        var suit = Preview.of(be, 0F);
+        var state = be.getBlockState();
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var other = be.getLevel().getBlockState(be.getBlockPos().relative(d, 2));
+            if (other.is(state.getBlock()) && other.getValue(StationBlock.KIND) == StationBlock.Kind.CONSOLE)
+                suit = Preview.of(be, d.toYRot());
+        }
+        net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher()
+            .render(suit, 0.5, 1.0, 0.5, suit.getYRot(), partial, pose, buffers, lit);
+        out = buffers.getBuffer(RenderType.entitySolid(TEXTURE));
         float reach = 0F, height = 1.3F;
         if (be.ticks > 0) {
             float done = be.length - be.ticks + partial;

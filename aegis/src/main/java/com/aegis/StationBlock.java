@@ -80,6 +80,8 @@ public class StationBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof StationBlockEntity be)
+                net.minecraft.world.Containers.dropContents(level, pos, be.parts);
             BlockPos o = origin(state, pos);
             for (int x = 0; x < 5; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < 5; z++) {
                 BlockPos at = o.offset(x, y, z);
@@ -113,7 +115,7 @@ public class StationBlock extends Block implements EntityBlock {
         if (state.getValue(KIND) != Kind.CONSOLE) return InteractionResult.PASS;
         if (player instanceof ServerPlayer p)
             p.openMenu(new SimpleMenuProvider((id, inv, pl) -> new StationMenu(id, inv, pos),
-                Component.translatable("block.aegis.assembly_station")));
+                Component.translatable("block.aegis.assembly_station")), pos);
         return InteractionResult.SUCCESS;
     }
 

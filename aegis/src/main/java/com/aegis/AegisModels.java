@@ -143,6 +143,10 @@ public final class AegisModels {
             .texOffs(96,0).addBox(-3.100F,5.828F,-1.200F,0.350F,2.720F,2.400F,new CubeDeformation(0.000F)),
             PartPose.offset(-5F, 2F, 0F));
         }
+        root.getChild("right_arm").addOrReplaceChild("pulse", CubeListBuilder.create().texOffs(64, 0).addBox(-2.5F, 6F, -3.6F, 3F, 3F, 1.4F), PartPose.ZERO);
+        root.getChild("right_arm").addOrReplaceChild("blade", CubeListBuilder.create().texOffs(32, 0).addBox(-4.2F, 5F, -0.5F, 1F, 12F, 1F), PartPose.ZERO);
+        root.getChild("left_arm").addOrReplaceChild("pulse", CubeListBuilder.create().texOffs(64, 0).addBox(-0.5F, 6F, -3.6F, 3F, 3F, 1.4F), PartPose.ZERO);
+        root.getChild("left_arm").addOrReplaceChild("blade", CubeListBuilder.create().texOffs(32, 0).addBox(3.2F, 5F, -0.5F, 1F, 12F, 1F), PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 64);
     }
     public static LayerDefinition legs() {
@@ -164,12 +168,23 @@ public final class AegisModels {
             .texOffs(0,32).addBox(-1.900F,2.000F,-2.000F,4.000F,3.400F,4.000F,new CubeDeformation(0.300F))
             .texOffs(32,0).addBox(-1.000F,1.900F,-2.400F,2.800F,3.200F,0.700F,new CubeDeformation(0.300F))
             .texOffs(96,0).addBox(-1.100F,5.200F,-2.600F,3.000F,1.600F,4.200F,new CubeDeformation(0.000F))
+            .texOffs(0,0).addBox(-1.500F,6.800F,-2.000F,3.800F,3.400F,4.000F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-0.700F,6.900F,-2.500F,2.200F,3.000F,0.600F,new CubeDeformation(0.000F))
+            .texOffs(64,0).addBox(0.100F,7.400F,-2.700F,0.600F,2.000F,0.200F,new CubeDeformation(0.000F))
+            .texOffs(0,0).addBox(-1.700F,10.200F,-3.200F,4.200F,1.800F,5.400F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-1.300F,10.800F,-3.800F,3.400F,1.000F,0.700F,new CubeDeformation(0.000F))
             .texOffs(32,0).addBox(-1.100F,0.600F,2.000F,3.000F,1.200F,0.700F,new CubeDeformation(0.000F))
             .texOffs(0,0).addBox(-0.900F,2.200F,1.700F,2.600F,2.800F,0.700F,new CubeDeformation(0.000F))
             .texOffs(64,0).addBox(0.100F,2.600F,2.350F,0.500F,2.000F,0.250F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-1.000F,7.000F,1.900F,2.800F,2.600F,0.900F,new CubeDeformation(0.000F))
+            .texOffs(64,0).addBox(-0.400F,9.600F,2.000F,1.600F,0.800F,0.700F,new CubeDeformation(0.000F))
+            .texOffs(96,0).addBox(-0.900F,10.500F,2.100F,2.600F,1.200F,0.800F,new CubeDeformation(0.000F))
             .texOffs(96,0).addBox(-0.600F,4.350F,-2.550F,0.350F,0.350F,0.200F,new CubeDeformation(0.000F))
-            .texOffs(96,0).addBox(-0.600F,2.450F,-2.550F,0.350F,0.350F,0.200F,new CubeDeformation(0.000F)),
+            .texOffs(96,0).addBox(-0.600F,2.450F,-2.550F,0.350F,0.350F,0.200F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(2.250F,7.300F,-1.000F,0.350F,2.400F,2.000F,new CubeDeformation(0.000F)),
             PartPose.offset(1.9F, 12F, 0F));
+        p.addOrReplaceChild("flap9",CubeListBuilder.create().texOffs(0,0).addBox(-0.900F,0.000F,0.000F,2.600F,2.200F,0.350F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
+        p.addOrReplaceChild("flap11",CubeListBuilder.create().texOffs(96,0).addBox(-0.700F,1.750F,0.300F,2.200F,0.300F,0.150F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
         }
         {
         PartDefinition p = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
@@ -177,12 +192,23 @@ public final class AegisModels {
             .texOffs(0,32).addBox(-2.100F,2.000F,-2.000F,4.000F,3.400F,4.000F,new CubeDeformation(0.300F))
             .texOffs(32,0).addBox(-1.800F,1.900F,-2.400F,2.800F,3.200F,0.700F,new CubeDeformation(0.300F))
             .texOffs(96,0).addBox(-1.900F,5.200F,-2.600F,3.000F,1.600F,4.200F,new CubeDeformation(0.000F))
+            .texOffs(0,0).addBox(-2.300F,6.800F,-2.000F,3.800F,3.400F,4.000F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-1.500F,6.900F,-2.500F,2.200F,3.000F,0.600F,new CubeDeformation(0.000F))
+            .texOffs(64,0).addBox(-0.700F,7.400F,-2.700F,0.600F,2.000F,0.200F,new CubeDeformation(0.000F))
+            .texOffs(0,0).addBox(-2.500F,10.200F,-3.200F,4.200F,1.800F,5.400F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-2.100F,10.800F,-3.800F,3.400F,1.000F,0.700F,new CubeDeformation(0.000F))
             .texOffs(32,0).addBox(-1.900F,0.600F,2.000F,3.000F,1.200F,0.700F,new CubeDeformation(0.000F))
             .texOffs(0,0).addBox(-1.700F,2.200F,1.700F,2.600F,2.800F,0.700F,new CubeDeformation(0.000F))
             .texOffs(64,0).addBox(-0.600F,2.600F,2.350F,0.500F,2.000F,0.250F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-1.800F,7.000F,1.900F,2.800F,2.600F,0.900F,new CubeDeformation(0.000F))
+            .texOffs(64,0).addBox(-1.200F,9.600F,2.000F,1.600F,0.800F,0.700F,new CubeDeformation(0.000F))
+            .texOffs(96,0).addBox(-1.700F,10.500F,2.100F,2.600F,1.200F,0.800F,new CubeDeformation(0.000F))
             .texOffs(96,0).addBox(0.250F,4.350F,-2.550F,0.350F,0.350F,0.200F,new CubeDeformation(0.000F))
-            .texOffs(96,0).addBox(0.250F,2.450F,-2.550F,0.350F,0.350F,0.200F,new CubeDeformation(0.000F)),
+            .texOffs(96,0).addBox(0.250F,2.450F,-2.550F,0.350F,0.350F,0.200F,new CubeDeformation(0.000F))
+            .texOffs(32,0).addBox(-2.600F,7.300F,-1.000F,0.350F,2.400F,2.000F,new CubeDeformation(0.000F)),
             PartPose.offset(-1.9F, 12F, 0F));
+        p.addOrReplaceChild("flap10",CubeListBuilder.create().texOffs(0,0).addBox(-1.700F,0.000F,0.000F,2.600F,2.200F,0.350F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
+        p.addOrReplaceChild("flap12",CubeListBuilder.create().texOffs(96,0).addBox(-1.500F,1.750F,0.300F,2.200F,0.300F,0.150F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
         }
         return LayerDefinition.create(mesh, 128, 64);
     }
@@ -193,36 +219,6 @@ public final class AegisModels {
             float x = n.equals("right_arm") ? -5F : n.equals("left_arm") ? 5F : n.equals("right_leg") ? -1.9F : n.equals("left_leg") ? 1.9F : 0F;
             float y = n.endsWith("_arm") ? 2F : n.endsWith("_leg") ? 12F : 0F;
             root.addOrReplaceChild(n, CubeListBuilder.create(), PartPose.offset(x, y, 0F));
-        }
-        {
-        PartDefinition p = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-            .texOffs(0,0).addBox(-1.500F,6.800F,-2.000F,3.800F,3.400F,4.000F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-0.700F,6.900F,-2.500F,2.200F,3.000F,0.600F,new CubeDeformation(0.000F))
-            .texOffs(64,0).addBox(0.100F,7.400F,-2.700F,0.600F,2.000F,0.200F,new CubeDeformation(0.000F))
-            .texOffs(0,0).addBox(-1.700F,10.200F,-3.200F,4.200F,1.800F,5.400F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-1.300F,10.800F,-3.800F,3.400F,1.000F,0.700F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-1.000F,7.000F,1.900F,2.800F,2.600F,0.900F,new CubeDeformation(0.000F))
-            .texOffs(64,0).addBox(-0.400F,9.600F,2.000F,1.600F,0.800F,0.700F,new CubeDeformation(0.000F))
-            .texOffs(96,0).addBox(-0.900F,10.500F,2.100F,2.600F,1.200F,0.800F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(2.250F,7.300F,-1.000F,0.350F,2.400F,2.000F,new CubeDeformation(0.000F)),
-            PartPose.offset(1.9F, 12F, 0F));
-        p.addOrReplaceChild("flap9",CubeListBuilder.create().texOffs(0,0).addBox(-0.900F,0.000F,0.000F,2.600F,2.200F,0.350F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
-        p.addOrReplaceChild("flap11",CubeListBuilder.create().texOffs(96,0).addBox(-0.700F,1.750F,0.300F,2.200F,0.300F,0.150F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
-        }
-        {
-        PartDefinition p = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-            .texOffs(0,0).addBox(-2.300F,6.800F,-2.000F,3.800F,3.400F,4.000F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-1.500F,6.900F,-2.500F,2.200F,3.000F,0.600F,new CubeDeformation(0.000F))
-            .texOffs(64,0).addBox(-0.700F,7.400F,-2.700F,0.600F,2.000F,0.200F,new CubeDeformation(0.000F))
-            .texOffs(0,0).addBox(-2.500F,10.200F,-3.200F,4.200F,1.800F,5.400F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-2.100F,10.800F,-3.800F,3.400F,1.000F,0.700F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-1.800F,7.000F,1.900F,2.800F,2.600F,0.900F,new CubeDeformation(0.000F))
-            .texOffs(64,0).addBox(-1.200F,9.600F,2.000F,1.600F,0.800F,0.700F,new CubeDeformation(0.000F))
-            .texOffs(96,0).addBox(-1.700F,10.500F,2.100F,2.600F,1.200F,0.800F,new CubeDeformation(0.000F))
-            .texOffs(32,0).addBox(-2.600F,7.300F,-1.000F,0.350F,2.400F,2.000F,new CubeDeformation(0.000F)),
-            PartPose.offset(-1.9F, 12F, 0F));
-        p.addOrReplaceChild("flap10",CubeListBuilder.create().texOffs(0,0).addBox(-1.700F,0.000F,0.000F,2.600F,2.200F,0.350F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
-        p.addOrReplaceChild("flap12",CubeListBuilder.create().texOffs(96,0).addBox(-1.500F,1.750F,0.300F,2.200F,0.300F,0.150F,new CubeDeformation(0.000F)),PartPose.offsetAndRotation(0F,6.800F,3.050F,0.559F,0F,0F));
         }
         return LayerDefinition.create(mesh, 128, 64);
     }
