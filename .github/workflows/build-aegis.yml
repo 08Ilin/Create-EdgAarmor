@@ -35,4 +35,4 @@ jobs:
           path: aegis/build/libs/*.jar
           if-no-files-found: error
 
-# CI refresh after source upload
+# CI refresh after source upload and project sync
