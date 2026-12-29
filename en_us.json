@@ -1,0 +1,10 @@
+{
+ "item.aegis.aegis_helmet": "Aegis Helmet",
+ "item.aegis.aegis_chestplate": "Aegis Chestplate",
+ "item.aegis.aegis_leggings": "Aegis Leggings",
+ "item.aegis.aegis_boots": "Aegis Boots",
+ "aegis.station.no_power": "A spinning shaft is needed under the console",
+ "aegis.station.stand": "Stand on the platform",
+ "aegis.station.missing": "Some armor parts are missing",
+ "block.aegis.assembly_station": "Assembly Station"
+}
