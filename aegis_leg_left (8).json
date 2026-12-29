@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["PS", "S ", "S "], "key": {"S": {"item": "create:brass_sheet"}, "P": {"item": "create:precision_mechanism"}}, "result": {"id": "aegis:aegis_leg_left", "count": 1}}

@@ -24,9 +24,9 @@ public final class AegisClient {
     private static final Map<LivingEntity, float[]> OPEN = new WeakHashMap<>();
 
     private static void flaps(HumanoidModel<?> model, LivingEntity entity) {
-        boolean flying = entity == Minecraft.getInstance().player
+        boolean flying = !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand) && (entity == Minecraft.getInstance().player
             ? Minecraft.getInstance().player.getAbilities().flying || entity.isFallFlying()
-            : !entity.onGround() && !entity.isInWater() && !entity.isPassenger();
+            : !entity.onGround() && !entity.isInWater() && !entity.isPassenger());
         float now = entity.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float[] s = OPEN.computeIfAbsent(entity, e -> new float[]{0F, now});
         float step = Math.min(Math.abs(now - s[1]) / 8F, 1F);
@@ -44,6 +44,16 @@ public final class AegisClient {
         e.registerLayerDefinition(layer(EquipmentSlot.CHEST), AegisModels::chest);
         e.registerLayerDefinition(layer(EquipmentSlot.LEGS), AegisModels::legs);
         e.registerLayerDefinition(layer(EquipmentSlot.FEET), AegisModels::feet);
+    }
+
+    @SubscribeEvent
+    static void keys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) {
+        var fire = new net.minecraft.client.KeyMapping("key.aegis.fire", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "itemGroup.aegis");
+        e.register(fire);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post t) -> {
+            while (fire.consumeClick())
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Weapons.Fire());
+        });
     }
 
     @SubscribeEvent
@@ -66,8 +76,20 @@ public final class AegisClient {
                 HumanoidModel<LivingEntity> model = cache.computeIfAbsent(slot,
                     s -> new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(layer(s))));
                 flaps(model, entity);
+                if (slot == EquipmentSlot.CHEST) {
+                    int r = Suit.get(stack, "arm2"), l = Suit.get(stack, "arm3");
+                    model.rightArm.visible = r > 0;
+                    model.leftArm.visible = l > 0;
+                    model.rightArm.getChild("pulse").visible = r == 2;
+                    model.rightArm.getChild("blade").visible = r == 3;
+                    model.leftArm.getChild("pulse").visible = l == 2;
+                    model.leftArm.getChild("blade").visible = l == 3;
+                } else if (slot == EquipmentSlot.LEGS) {
+                    model.rightLeg.visible = Suit.get(stack, "leg4") > 0;
+                    model.leftLeg.visible = Suit.get(stack, "leg5") > 0;
+                }
                 return model;
             }
-        }, AegisMod.HELMET.get(), AegisMod.CHEST.get(), AegisMod.LEGS.get(), AegisMod.BOOTS.get());
+        }, AegisMod.HELMET.get(), AegisMod.CHEST.get(), AegisMod.LEGS.get());
     }
 }

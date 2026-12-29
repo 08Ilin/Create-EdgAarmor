@@ -3,42 +3,13 @@ package com.aegis;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class SuitEvents {
-    static final EquipmentSlot[] ORDER = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
-
-    /** Sneak + right-click with the helmet starts suiting up. */
-    static void use(PlayerInteractEvent.RightClickItem e) {
-        if (!e.getEntity().isShiftKeyDown() || !e.getItemStack().is(AegisMod.HELMET.get())) return;
-        if (!e.getLevel().isClientSide) {
-            e.getEntity().getPersistentData().remove("aegis_pad");
-            e.getEntity().getPersistentData().putInt("aegis_suitup", 40);
-        }
-        e.setCancellationResult(InteractionResult.SUCCESS);
-        e.setCanceled(true);
-    }
-
-    static boolean wearingFull(Player p) {
-        for (EquipmentSlot s : ORDER)
-            if (!(p.getItemBySlot(s).getItem() instanceof AegisArmorItem)) return false;
-        return true;
-    }
-
-    static boolean hasAll(Player p) {
-        for (EquipmentSlot s : ORDER) {
-            ItemStack worn = p.getItemBySlot(s);
-            if (worn.getItem() instanceof AegisArmorItem) continue;
-            if (!worn.isEmpty()) return false;
-            if (p.getInventory().items.stream().noneMatch(i -> i.getItem() instanceof AegisArmorItem a && a.getEquipmentSlot() == s)) return false;
-        }
-        return true;
-    }
+    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS};
 
     static void start(ServerPlayer p, BlockPos pad) {
         p.getPersistentData().putInt("aegis_suitup", 40);
@@ -46,26 +17,37 @@ public final class SuitEvents {
         p.level().blockEvent(pad, AegisMod.STATION.get(), 1, 4);
     }
 
-    static void remove(ServerPlayer p) {
-        for (EquipmentSlot s : ORDER) {
-            ItemStack stack = p.getItemBySlot(s).copy();
-            if (p.getInventory().add(stack)) p.setItemSlot(s, ItemStack.EMPTY);
+    /** Moves one worn group (0 head, 1 torso and arms, 2 legs) from the station to the player. */
+    private static void putOn(ServerPlayer p, StationBlockEntity be, int group) {
+        if (!p.getItemBySlot(SLOTS[group]).isEmpty()) return;
+        ItemStack stack = Suit.assemble(be.parts, be.plate, be.glow)[group];
+        if (stack.isEmpty()) return;
+        p.setItemSlot(SLOTS[group], stack);
+        int[][] used = {{0}, {1, 2, 3}, {4, 5}};
+        for (int i : used[group]) be.parts.set(i, ItemStack.EMPTY);
+        be.sync();
+        p.level().playSound(null, p.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.6F, 1.6F);
+    }
+
+    /** Puts the worn suit back onto the empty station. */
+    static boolean takeOff(ServerPlayer p, StationBlockEntity be) {
+        if (!be.parts.stream().allMatch(ItemStack::isEmpty)) return false;
+        for (int group = 0; group < 3; group++) {
+            ItemStack worn = p.getItemBySlot(SLOTS[group]);
+            if (!(worn.getItem() instanceof AegisArmorItem)) continue;
+            be.plate = Suit.get(worn, "plate");
+            be.glow = Suit.get(worn, "glow");
+            if (group < 2) be.parts.set(group, worn.copy());
+            for (int i = group == 1 ? 2 : 4; group > 0 && i <= (group == 1 ? 3 : 5); i++) {
+                int code = Suit.get(worn, (group == 1 ? "arm" : "leg") + i);
+                if (code == 0) continue;
+                ItemStack part = new ItemStack(StationMenu.item(i));
+                if (group == 1) Suit.set(part, "weapon", code - 1);
+                be.parts.set(i, part);
+            }
+            p.setItemSlot(SLOTS[group], ItemStack.EMPTY);
         }
-        p.level().playSound(null, p.blockPosition(), SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 0.8F, 1.4F);
-    }
-
-    static int find(Player p, EquipmentSlot slot) {
-        var items = p.getInventory().items;
-        for (int i = 0; i < items.size(); i++)
-            if (items.get(i).getItem() instanceof AegisArmorItem a && a.getEquipmentSlot() == slot) return i;
-        return -1;
-    }
-
-    static void toggle(ServerPlayer p, int index) {
-        EquipmentSlot slot = ORDER[index];
-        ItemStack worn = p.getItemBySlot(slot);
-        if (!(worn.getItem() instanceof AegisArmorItem)) equip(p, slot);
-        else if (p.getInventory().add(worn.copy())) p.setItemSlot(slot, ItemStack.EMPTY);
+        return true;
     }
 
     /** True on the platform of a station whose console is spinning. */
@@ -82,32 +64,36 @@ public final class SuitEvents {
         return false;
     }
 
+    static boolean complete(Player p) {
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST), legs = p.getItemBySlot(EquipmentSlot.LEGS);
+        return p.getItemBySlot(EquipmentSlot.HEAD).is(AegisMod.HELMET.get())
+            && chest.is(AegisMod.CHEST.get()) && Suit.get(chest, "arm2") > 0 && Suit.get(chest, "arm3") > 0
+            && legs.is(AegisMod.LEGS.get()) && Suit.get(legs, "leg4") > 0 && Suit.get(legs, "leg5") > 0;
+    }
+
     static void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         var data = p.getPersistentData();
         int t = data.getInt("aegis_suitup");
-        if (t > 0 && data.contains("aegis_pad")) {
+        if (t > 0) {
             BlockPos pad = BlockPos.of(data.getLong("aegis_pad"));
-            if (!p.blockPosition().equals(pad.above())) {
+            if (p.blockPosition().equals(pad.above()) && p.level().getBlockEntity(pad) instanceof StationBlockEntity be) {
+                if (t == 31) putOn(p, be, 2);
+                if (t == 21) putOn(p, be, 1);
+                if (t == 11) putOn(p, be, 0);
+                data.putInt("aegis_suitup", t - 1);
+            } else {
                 p.level().blockEvent(pad, AegisMod.STATION.get(), 2, 0);
                 data.putInt("aegis_suitup", 0);
-                t = 0;
             }
         }
-        if (t <= 0) data.remove("aegis_pad");
-        if (t > 0) {
-            if (t % 10 == 1) equip(p, ORDER[3 - t / 10]);
-            data.putInt("aegis_suitup", t - 1);
-        }
-        boolean full = true;
-        for (EquipmentSlot s : ORDER) full &= p.getItemBySlot(s).getItem() instanceof AegisArmorItem;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        boolean core = chest.getItem() instanceof AegisArmorItem;
-        if (core && p.tickCount % 20 == 0 && charging(p) && AegisArmorItem.energy(chest) < AegisArmorItem.MAX_ENERGY)
+        boolean core = chest.is(AegisMod.CHEST.get());
+        if (core && p.tickCount % 20 == 0 && AegisArmorItem.energy(chest) < AegisArmorItem.MAX_ENERGY && charging(p))
             AegisArmorItem.addEnergy(chest, 600);
         if (p.isCreative() || p.isSpectator()) return;
         if (core && p.getAbilities().flying && p.tickCount % 20 == 0) AegisArmorItem.addEnergy(chest, -20);
-        boolean powered = full && core && AegisArmorItem.energy(chest) > 0;
+        boolean full = complete(p), powered = full && AegisArmorItem.energy(chest) > 0;
         if (powered && !p.getAbilities().mayfly) {
             data.putBoolean("aegis_flight", true);
             p.getAbilities().mayfly = true;
@@ -119,18 +105,5 @@ public final class SuitEvents {
             p.onUpdateAbilities();
         }
         if (full) p.fallDistance = 0F;
-    }
-
-    private static void equip(Player p, EquipmentSlot slot) {
-        if (!p.getItemBySlot(slot).isEmpty()) return;
-        var inv = p.getInventory();
-        for (int i = 0; i < inv.items.size(); i++) {
-            ItemStack stack = inv.items.get(i);
-            if (stack.getItem() instanceof AegisArmorItem a && a.getEquipmentSlot() == slot) {
-                p.setItemSlot(slot, stack.split(1));
-                p.level().playSound(null, p.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.6F, 1.6F);
-                return;
-            }
-        }
     }
 }

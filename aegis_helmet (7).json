@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "SPS",
+  "SES"
+ ],
+ "key": {
+  "E": {
+   "item": "create:electron_tube"
+  },
+  "P": {
+   "item": "create:precision_mechanism"
+  },
+  "S": {
+   "item": "create:brass_sheet"
+  }
+ },
+ "result": {
+  "id": "aegis:aegis_helmet",
+  "count": 1
+ }
+}
